@@ -1,0 +1,3091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocabMaster - Ứng dụng Lưu Từ Vựng Tiếng Anh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8A85FF;
+            --primary-dark: #524BC2;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --light: #F8F9FA;
+            --dark: #2D3748;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .logo-icon {
+            font-size: 1.4rem;
+            color: white;
+            background: var(--primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: white;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            font-weight: 700;
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+        }
+
+        .mobile-nav-items {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: var(--transition);
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 0.75rem;
+        }
+
+        .mobile-nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 15px;
+            perspective: 1000px;
+            margin-bottom: 80px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .input-section {
+            grid-column: 1;
+        }
+
+        .vocabulary-section {
+            grid-column: 2;
+            max-height: 650px;
+            overflow-y: auto;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        h2 i {
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.85rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.15);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 3px 8px rgba(108, 99, 255, 0.25);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(108, 99, 255, 0.35);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .auto-fill-btn {
+            background: linear-gradient(135deg, var(--accent), #5B86E5);
+            margin-top: 6px;
+            width: 100%;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, var(--secondary), #FF8E53);
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, var(--warning), #FFB74D);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            margin-right: 3px;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, var(--error), #EF5350);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+
+        .speak-btn {
+            background: linear-gradient(135deg, #36D1DC, #5B86E5);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            margin-right: 3px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, var(--success), #66BB6A);
+            width: 100%;
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #9E9E9E, #757575);
+            width: 48%;
+            margin-right: 4%;
+        }
+
+        .update-btn {
+            background: linear-gradient(135deg, #2196F3, #42A5F5);
+            width: 48%;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .date-group {
+            margin-bottom: 15px;
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .date-header {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .date-header:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .date-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .word-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .date-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .date-content.expanded {
+            max-height: 1000px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 0;
+            font-size: 0.8rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        th {
+            background-color: rgba(108, 99, 255, 0.08);
+            font-weight: 700;
+            color: var(--primary);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+            font-size: 0.75rem;
+        }
+
+        tr {
+            transition: var(--transition);
+        }
+
+        tr:hover {
+            background-color: rgba(108, 99, 255, 0.03);
+        }
+
+        .ipa {
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+        }
+
+        .type-N {
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            color: #1976d2;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .type-V {
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            color: #388e3c;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .type-ADJ {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            color: #f57c00;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .type-ADV {
+            background: linear-gradient(135deg, #FCE4EC, #F8BBD0);
+            color: #c2185b;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .type-FORM {
+            background: linear-gradient(135deg, #E0F2F1, #B2DFDB);
+            color: #00796b;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: #9CA3AF;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.5s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 320px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            font-size: 0.85rem;
+        }
+
+        .success {
+            background: linear-gradient(135deg, var(--success), #66BB6A);
+        }
+
+        .error {
+            background: linear-gradient(135deg, var(--error), #EF5350);
+        }
+
+        .warning {
+            background: linear-gradient(135deg, var(--warning), #FFB74D);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+            }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding: 10px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .vocabulary-section::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .vocabulary-section::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .vocabulary-section::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 6px;
+        }
+
+        .vocabulary-section::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-12px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+            }
+        }
+
+        .view-options {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .view-option {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 16px;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            font-size: 0.75rem;
+        }
+
+        .view-option.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 8px rgba(108, 99, 255, 0.25);
+        }
+
+        .view-option:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .view-option.active:hover {
+            background: var(--primary-dark);
+        }
+
+        .date-picker-container {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .date-picker-container.active {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .date-input-group {
+            flex: 1;
+        }
+
+        .date-input-group label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .date-input-group input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }
+
+        .apply-date-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .today-badge {
+            background: var(--accent);
+            padding: 2px 5px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            margin-left: 6px;
+            color: white;
+        }
+
+        /* Styles for Flashcard */
+        .flashcard-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 400px;
+            height: 250px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            background: white;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+        }
+
+        .flashcard-word {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .flashcard-ipa {
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .flashcard-type {
+            background: rgba(108, 99, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .flashcard-meaning {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .flashcard-nav {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Styles for Practice Section */
+        .practice-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .practice-card {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .practice-question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .practice-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .practice-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.15);
+        }
+
+        .practice-feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .practice-feedback.correct {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .practice-feedback.incorrect {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+        }
+
+        .practice-stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 15px;
+        }
+
+        .practice-stat {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            color: white;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .practice-stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .practice-stat-label {
+            font-size: 0.8rem;
+        }
+
+        /* Tab Styles */
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 8px rgba(108, 99, 255, 0.25);
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab.active:hover {
+            background: var(--primary-dark);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section, .vocabulary-section {
+                grid-column: 1;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 8px;
+            }
+            
+            .card {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .logo-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+            }
+            
+            .view-options {
+                flex-direction: column;
+            }
+            
+            .date-inputs {
+                flex-direction: column;
+            }
+            
+            .mobile-nav {
+                display: block;
+            }
+            
+            .main-content {
+                margin-bottom: 80px;
+            }
+            
+            .section {
+                display: none;
+            }
+            
+            .section.active {
+                display: block;
+            }
+            
+            .stats {
+                flex-wrap: wrap;
+            }
+            
+            .stat-item {
+                flex: 1 0 45%;
+                margin-bottom: 10px;
+            }
+        }
+
+        /* New styles for grouped words */
+        .word-group {
+            margin-bottom: 15px;
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .word-header {
+            background: linear-gradient(135deg, #8A85FF, #6C63FF);
+            color: white;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .word-header:hover {
+            background: linear-gradient(135deg, #6C63FF, #524BC2);
+        }
+
+        .word-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .variants-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .word-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .word-content.expanded {
+            max-height: 1000px;
+        }
+
+        .variant-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            padding: 5px;
+            background: rgba(108, 99, 255, 0.05);
+            border-radius: 6px;
+        }
+
+        .variant-details {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .variant-type {
+            min-width: 40px;
+        }
+
+        .variant-meaning {
+            flex: 1;
+        }
+
+        .variant-ipa {
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+        }
+
+        .variant-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .ai-confidence {
+            display: inline-block;
+            margin-left: 5px;
+            font-size: 0.65rem;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+
+        .compact-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .compact-table th, .compact-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .compact-table th {
+            background-color: rgba(108, 99, 255, 0.08);
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+
+        .compact-table .word-cell {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .compact-table .variant-row {
+            background-color: rgba(108, 99, 255, 0.03);
+        }
+
+        .compact-table .variant-row:hover {
+            background-color: rgba(108, 99, 255, 0.07);
+        }
+
+        .grouped-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grouped-table th, .grouped-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .grouped-table th {
+            background-color: rgba(108, 99, 255, 0.08);
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.75rem;
+        }
+
+        .grouped-table .main-word {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+            vertical-align: top;
+            width: 120px;
+        }
+
+        .grouped-table .variant-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+
+        .grouped-table .variant-type {
+            min-width: 40px;
+            font-weight: 600;
+        }
+
+        .grouped-table .variant-meaning {
+            flex: 1;
+        }
+
+        .grouped-table .variant-ipa {
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+            min-width: 80px;
+        }
+
+        .grouped-table .variant-actions {
+            display: flex;
+            gap: 5px;
+            min-width: 70px;
+        }
+
+        .grouped-table .variant-row {
+            background-color: rgba(108, 99, 255, 0.03);
+        }
+
+        .grouped-table .variant-row:hover {
+            background-color: rgba(108, 99, 255, 0.07);
+        }
+
+        .ai-insight {
+            background: rgba(108, 99, 255, 0.05);
+            border-left: 3px solid var(--primary);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.8rem;
+        }
+
+        .ai-insight-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .ai-learning-progress {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+
+        .ai-learning-progress h4 {
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Thêm style cho nút đọc từ */
+        .speak-btn {
+            background: linear-gradient(135deg, #36D1DC, #5B86E5);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            margin-right: 3px;
+        }
+
+        .speak-btn:hover {
+            background: linear-gradient(135deg, #5B86E5, #36D1DC);
+        }
+
+        .speak-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .speak-btn .fa-volume-up {
+            transition: transform 0.3s ease;
+        }
+
+        .speak-btn.speaking .fa-volume-up {
+            transform: scale(1.2);
+            color: #FFEB3B;
+        }
+
+        .speak-all-btn {
+            background: linear-gradient(135deg, #36D1DC, #5B86E5);
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .speak-word-btn {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 5px;
+            transition: var(--transition);
+        }
+
+        .speak-word-btn:hover {
+            color: var(--primary-dark);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element" style="width: 70px; height: 70px; top: 10%; left: 5%; animation-duration: 20s;"></div>
+        <div class="floating-element" style="width: 100px; height: 100px; top: 60%; left: 80%; animation-duration: 25s;"></div>
+        <div class="floating-element" style="width: 50px; height: 50px; top: 80%; left: 10%; animation-duration: 18s;"></div>
+        <div class="floating-element" style="width: 80px; height: 80px; top: 20%; left: 70%; animation-duration: 22s;"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h1>VocabMaster</h1>
+            </div>
+            <p class="tagline">Nâng cao vốn từ vựng tiếng Anh của bạn một cách thông minh</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number" id="total-words">0</span>
+                <span class="stat-label">Tổng số từ</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="nouns-count">0</span>
+                <span class="stat-label">Danh từ</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="verbs-count">0</span>
+                <span class="stat-label">Động từ</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="adjectives-count">0</span>
+                <span class="stat-label">Tính từ</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="days-count">0</span>
+                <span class="stat-label">Ngày học</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Thêm từ vựng Section -->
+            <section class="card input-section section active" id="add-word-section">
+                <h2><i class="fas fa-plus-circle"></i> Thêm từ mới</h2>
+                <form id="vocabulary-form">
+                    <div class="form-group">
+                        <label for="word"><i class="fas fa-font"></i> Từ vựng *</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="word" required placeholder="Nhập từ vựng" style="flex: 1;">
+                            <button type="button" class="speak-word-btn" id="speak-input-word" title="Nghe phát âm">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="meaning"><i class="fas fa-language"></i> Nghĩa *</label>
+                        <input type="text" id="meaning" required placeholder="Nhập nghĩa tiếng Việt">
+                    </div>
+                    <div class="form-group">
+                        <label for="type"><i class="fas fa-tag"></i> Loại từ</label>
+                        <select id="type">
+                            <option value="">Chọn loại từ</option>
+                            <option value="N">Danh từ (N)</option>
+                            <option value="V">Động từ (V)</option>
+                            <option value="ADJ">Tính từ (ADJ)</option>
+                            <option value="ADV">Trạng từ (ADV)</option>
+                            <option value="FORM">Cụm từ/Cấu trúc (FORM)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ipa"><i class="fas fa-volume-up"></i> Phiên âm (IPA)</label>
+                        <input type="text" id="ipa" placeholder="Nhập phiên âm IPA">
+                    </div>
+                    <button type="submit" class="save-btn" id="save-btn">
+                        <i class="fas fa-save"></i> Lưu từ vựng
+                    </button>
+                    <div class="button-group" id="edit-buttons" style="display: none; margin-top: 8px;">
+                        <button type="button" class="cancel-btn" id="cancel-edit">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                        <button type="button" class="update-btn" id="update-btn">
+                            <i class="fas fa-sync-alt"></i> Cập nhật
+                        </button>
+                    </div>
+                </form>
+                <button type="button" class="auto-fill-btn" id="auto-fill">
+                    <span id="auto-fill-text"><i class="fas fa-robot"></i> Tự động điền thông tin (AI)</span>
+                </button>
+                <button type="button" class="reset-btn" id="reset-btn">
+                    <i class="fas fa-trash-alt"></i> Reset bộ nhớ
+                </button>
+
+                <!-- AI Learning Progress -->
+                <div class="ai-learning-progress">
+                    <h4>Tiến trình học của AI</h4>
+                    <div>Hiểu biết về từ vựng: <span id="ai-knowledge">0%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="ai-knowledge-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Danh sách từ vựng Section -->
+            <section class="card vocabulary-section section" id="vocabulary-list-section">
+                <div class="tab-container">
+                    <button class="tab active" data-tab="vocabulary">
+                        <i class="fas fa-list-ul"></i> Danh sách
+                    </button>
+                    <button class="tab" data-tab="flashcard">
+                        <i class="fas fa-layer-group"></i> Flashcard
+                    </button>
+                    <button class="tab" data-tab="practice">
+                        <i class="fas fa-graduation-cap"></i> Ôn tập
+                    </button>
+                </div>
+                
+                <!-- Vocabulary Tab -->
+                <div class="tab-content active" id="vocabulary-tab">
+                    <h2><i class="fas fa-list-ul"></i> Danh sách từ vựng</h2>
+                    
+                    <button type="button" class="speak-all-btn" id="speak-all-btn">
+                        <i class="fas fa-volume-up"></i> Đọc tất cả từ vựng
+                    </button>
+                    
+                    <div class="view-options">
+                        <button class="view-option active" data-view="all">
+                            <i class="fas fa-globe"></i> Tất cả
+                        </button>
+                        <button class="view-option" data-view="today">
+                            <i class="fas fa-calendar-day"></i> Hôm nay
+                        </button>
+                        <button class="view-option" data-view="recent">
+                            <i class="fas fa-history"></i> 7 ngày gần đây
+                        </button>
+                        <button class="view-option" data-view="custom">
+                            <i class="fas fa-calendar-alt"></i> Tùy chọn ngày
+                        </button>
+                    </div>
+                    
+                    <div class="date-picker-container" id="date-picker">
+                        <div class="date-inputs">
+                            <div class="date-input-group">
+                                <label for="start-date">Từ ngày</label>
+                                <input type="date" id="start-date">
+                            </div>
+                            <div class="date-input-group">
+                                <label for="end-date">Đến ngày</label>
+                                <input type="date" id="end-date">
+                            </div>
+                        </div>
+                        <button class="apply-date-btn" id="apply-date">
+                            <i class="fas fa-check"></i> Áp dụng
+                        </button>
+                    </div>
+                    
+                    <div id="vocabulary-container">
+                        <!-- Các từ vựng sẽ được thêm ở đây -->
+                    </div>
+                    
+                    <div id="empty-state" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Chưa có từ vựng nào được lưu.</p>
+                        <p>Hãy thêm từ vựng đầu tiên của bạn!</p>
+                    </div>
+                </div>
+                
+                <!-- Flashcard Tab -->
+                <div class="tab-content" id="flashcard-tab">
+                    <h2><i class="fas fa-layer-group"></i> Học với Flashcard</h2>
+                    
+                    <div class="flashcard-container" id="flashcard-container">
+                        <div class="flashcard" id="flashcard">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <div class="flashcard-word" id="flashcard-word">Từ vựng</div>
+                                    <div class="flashcard-ipa" id="flashcard-ipa">Phiên âm</div>
+                                    <div class="flashcard-type" id="flashcard-type">Loại từ</div>
+                                    <p style="margin-top: 20px; color: #666; font-size: 0.9rem;">Nhấn để xem nghĩa</p>
+                                </div>
+                                <div class="flashcard-back">
+                                    <div class="flashcard-meaning" id="flashcard-meaning">Nghĩa tiếng Việt</div>
+                                    <button class="speak-btn" id="flashcard-speak">
+                                        <i class="fas fa-volume-up"></i> Nghe phát âm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flashcard-nav">
+                            <button class="speak-all-btn" id="prev-card">
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </button>
+                            <span id="flashcard-counter">0/0</span>
+                            <button class="speak-all-btn" id="next-card">
+                                Tiếp <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="flashcard-empty" class="empty-state">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Chưa có từ vựng nào để học.</p>
+                        <p>Hãy thêm từ vựng trước!</p>
+                    </div>
+                </div>
+                
+                <!-- Practice Tab -->
+                <div class="tab-content" id="practice-tab">
+                    <h2><i class="fas fa-graduation-cap"></i> Ôn tập từ vựng</h2>
+                    
+                    <div class="practice-container" id="practice-container">
+                        <div class="practice-stats">
+                            <div class="practice-stat">
+                                <span class="practice-stat-number" id="practice-total">0</span>
+                                <span class="practice-stat-label">Tổng số</span>
+                            </div>
+                            <div class="practice-stat">
+                                <span class="practice-stat-number" id="practice-correct">0</span>
+                                <span class="practice-stat-label">Đúng</span>
+                            </div>
+                            <div class="practice-stat">
+                                <span class="practice-stat-number" id="practice-wrong">0</span>
+                                <span class="practice-stat-label">Sai</span>
+                            </div>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <div class="practice-question" id="practice-question">
+                                Nhập từ tiếng Anh cho: <strong id="practice-meaning">Nghĩa</strong>
+                            </div>
+                            <input type="text" class="practice-input" id="practice-input" placeholder="Nhập từ tiếng Anh...">
+                            <button class="save-btn" id="practice-check">
+                                <i class="fas fa-check"></i> Kiểm tra
+                            </button>
+                            <div class="practice-feedback" id="practice-feedback"></div>
+                        </div>
+                        
+                        <button class="speak-all-btn" id="practice-next">
+                            <i class="fas fa-forward"></i> Từ tiếp theo
+                        </button>
+                    </div>
+                    
+                    <div id="practice-empty" class="empty-state">
+                        <i class="fas fa-graduation-cap"></i>
+                        <p>Chưa có từ vựng nào để ôn tập.</p>
+                        <p>Hãy thêm từ vựng trước!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <div class="mobile-nav-items">
+            <a href="#" class="mobile-nav-item active" data-section="add-word-section">
+                <i class="fas fa-plus-circle"></i>
+                <span>Thêm từ</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-section="vocabulary-list-section">
+                <i class="fas fa-list-ul"></i>
+                <span>Danh sách</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Lấy các phần tử DOM cần thiết
+            const vocabularyForm = document.getElementById('vocabulary-form');
+            const wordInput = document.getElementById('word');
+            const meaningInput = document.getElementById('meaning');
+            const typeInput = document.getElementById('type');
+            const ipaInput = document.getElementById('ipa');
+            const vocabularyContainer = document.getElementById('vocabulary-container');
+            const emptyState = document.getElementById('empty-state');
+            const autoFillBtn = document.getElementById('auto-fill');
+            const autoFillText = document.getElementById('auto-fill-text');
+            const saveBtn = document.getElementById('save-btn');
+            const editButtons = document.getElementById('edit-buttons');
+            const cancelEditBtn = document.getElementById('cancel-edit');
+            const updateBtn = document.getElementById('update-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const totalWordsEl = document.getElementById('total-words');
+            const nounsCountEl = document.getElementById('nouns-count');
+            const verbsCountEl = document.getElementById('verbs-count');
+            const adjectivesCountEl = document.getElementById('adjectives-count');
+            const daysCountEl = document.getElementById('days-count');
+            const viewOptions = document.querySelectorAll('.view-option');
+            const datePicker = document.getElementById('date-picker');
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const applyDateBtn = document.getElementById('apply-date');
+            const aiKnowledgeEl = document.getElementById('ai-knowledge');
+            const aiKnowledgeBar = document.getElementById('ai-knowledge-bar');
+            const speakInputWordBtn = document.getElementById('speak-input-word');
+            const speakAllBtn = document.getElementById('speak-all-btn');
+            
+            // Các phần tử cho tab
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Các phần tử cho flashcard
+            const flashcardContainer = document.getElementById('flashcard-container');
+            const flashcardEmpty = document.getElementById('flashcard-empty');
+            const flashcard = document.getElementById('flashcard');
+            const flashcardWord = document.getElementById('flashcard-word');
+            const flashcardIpa = document.getElementById('flashcard-ipa');
+            const flashcardType = document.getElementById('flashcard-type');
+            const flashcardMeaning = document.getElementById('flashcard-meaning');
+            const flashcardSpeak = document.getElementById('flashcard-speak');
+            const flashcardCounter = document.getElementById('flashcard-counter');
+            const prevCardBtn = document.getElementById('prev-card');
+            const nextCardBtn = document.getElementById('next-card');
+            
+            // Các phần tử cho ôn tập
+            const practiceContainer = document.getElementById('practice-container');
+            const practiceEmpty = document.getElementById('practice-empty');
+            const practiceTotal = document.getElementById('practice-total');
+            const practiceCorrect = document.getElementById('practice-correct');
+            const practiceWrong = document.getElementById('practice-wrong');
+            const practiceQuestion = document.getElementById('practice-question');
+            const practiceMeaning = document.getElementById('practice-meaning');
+            const practiceInput = document.getElementById('practice-input');
+            const practiceCheck = document.getElementById('practice-check');
+            const practiceFeedback = document.getElementById('practice-feedback');
+            const practiceNext = document.getElementById('practice-next');
+            
+            // Các phần tử cho mobile navigation
+            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+            const sections = document.querySelectorAll('.section');
+            
+            // Biến để theo dõi từ đang được chỉnh sửa
+            let editingWordId = null;
+            let currentView = 'all';
+            let customDateRange = { start: null, end: null };
+            
+            // Biến cho chức năng đọc từ
+            let speechSynthesis = window.speechSynthesis;
+            let isSpeaking = false;
+            let currentUtterance = null;
+            
+            // Biến cho flashcard
+            let currentCardIndex = 0;
+            let flashcardWords = [];
+            
+            // Biến cho ôn tập
+            let practiceWords = [];
+            let currentPracticeIndex = 0;
+            let correctAnswers = 0;
+            let wrongAnswers = 0;
+            
+            // Tải dữ liệu từ localStorage khi khởi động
+            let vocabularyData = JSON.parse(localStorage.getItem('englishVocabulary')) || [];
+            
+            // ========== XỬ LÝ MOBILE NAVIGATION ==========
+            
+            // Chuyển đổi section trên mobile
+            mobileNavItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // Xóa class active từ tất cả các mục nav
+                    mobileNavItems.forEach(navItem => navItem.classList.remove('active'));
+                    // Thêm class active cho mục nav được chọn
+                    this.classList.add('active');
+                    
+                    // Ẩn tất cả các section
+                    sections.forEach(section => section.classList.remove('active'));
+                    // Hiển thị section được chọn
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+            
+            // ========== XỬ LÝ TAB ==========
+            
+            // Chuyển đổi tab
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Xóa class active từ tất cả các tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // Thêm class active cho tab được chọn
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Cập nhật nội dung theo tab
+                    if (tabId === 'flashcard') {
+                        initializeFlashcards();
+                    } else if (tabId === 'practice') {
+                        initializePractice();
+                    }
+                });
+            });
+            
+            // ========== FLASHCARD ==========
+            
+            // Khởi tạo flashcard
+            function initializeFlashcards() {
+                flashcardWords = [...vocabularyData];
+                
+                if (flashcardWords.length === 0) {
+                    flashcardContainer.style.display = 'none';
+                    flashcardEmpty.style.display = 'block';
+                    return;
+                }
+                
+                flashcardContainer.style.display = 'flex';
+                flashcardEmpty.style.display = 'none';
+                
+                // Xáo trộn thứ tự từ
+                shuffleArray(flashcardWords);
+                
+                currentCardIndex = 0;
+                displayFlashcard();
+            }
+            
+            // Hiển thị flashcard
+            function displayFlashcard() {
+                if (flashcardWords.length === 0) return;
+                
+                const word = flashcardWords[currentCardIndex];
+                flashcardWord.textContent = word.word;
+                flashcardIpa.textContent = word.ipa;
+                flashcardType.textContent = word.type;
+                flashcardMeaning.textContent = word.meaning;
+                
+                // Reset flashcard về mặt trước
+                flashcard.classList.remove('flipped');
+                
+                // Cập nhật bộ đếm
+                flashcardCounter.textContent = `${currentCardIndex + 1}/${flashcardWords.length}`;
+            }
+            
+            // Xáo trộn mảng
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            // Lật flashcard
+            flashcard.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+            
+            // Đọc từ trong flashcard - ĐÃ SỬA LỖI
+            flashcardSpeak.addEventListener('click', function(e) {
+                e.stopPropagation(); // Ngăn chặn sự kiện lan truyền
+                const word = flashcardWords[currentCardIndex].word;
+                flashcardSpeak.classList.add('speaking');
+                speakWord(word, null, () => {
+                    flashcardSpeak.classList.remove('speaking');
+                });
+            });
+            
+            // Chuyển đến thẻ trước
+            prevCardBtn.addEventListener('click', function() {
+                if (flashcardWords.length === 0) return;
+                
+                currentCardIndex = (currentCardIndex - 1 + flashcardWords.length) % flashcardWords.length;
+                displayFlashcard();
+            });
+            
+            // Chuyển đến thẻ tiếp theo
+            nextCardBtn.addEventListener('click', function() {
+                if (flashcardWords.length === 0) return;
+                
+                currentCardIndex = (currentCardIndex + 1) % flashcardWords.length;
+                displayFlashcard();
+            });
+            
+            // ========== ÔN TẬP ==========
+            
+            // Khởi tạo phần ôn tập
+            function initializePractice() {
+                practiceWords = [...vocabularyData];
+                
+                if (practiceWords.length === 0) {
+                    practiceContainer.style.display = 'none';
+                    practiceEmpty.style.display = 'block';
+                    return;
+                }
+                
+                practiceContainer.style.display = 'flex';
+                practiceEmpty.style.display = 'none';
+                
+                // Xáo trộn thứ tự từ
+                shuffleArray(practiceWords);
+                
+                currentPracticeIndex = 0;
+                correctAnswers = 0;
+                wrongAnswers = 0;
+                
+                updatePracticeStats();
+                displayPracticeQuestion();
+            }
+            
+            // Hiển thị câu hỏi ôn tập
+            function displayPracticeQuestion() {
+                if (practiceWords.length === 0) return;
+                
+                const word = practiceWords[currentPracticeIndex];
+                practiceMeaning.textContent = word.meaning;
+                practiceInput.value = '';
+                practiceFeedback.style.display = 'none';
+                practiceInput.focus();
+            }
+            
+            // Cập nhật thống kê ôn tập
+            function updatePracticeStats() {
+                practiceTotal.textContent = practiceWords.length;
+                practiceCorrect.textContent = correctAnswers;
+                practiceWrong.textContent = wrongAnswers;
+            }
+            
+            // Kiểm tra câu trả lời
+            practiceCheck.addEventListener('click', function() {
+                if (practiceWords.length === 0) return;
+                
+                const userAnswer = practiceInput.value.trim().toLowerCase();
+                const correctWord = practiceWords[currentPracticeIndex].word.toLowerCase();
+                
+                practiceFeedback.style.display = 'block';
+                
+                if (userAnswer === correctWord) {
+                    practiceFeedback.textContent = 'Chính xác!';
+                    practiceFeedback.className = 'practice-feedback correct';
+                    correctAnswers++;
+                } else {
+                    practiceFeedback.textContent = `Sai rồi! Đáp án đúng là: ${practiceWords[currentPracticeIndex].word}`;
+                    practiceFeedback.className = 'practice-feedback incorrect';
+                    wrongAnswers++;
+                }
+                
+                updatePracticeStats();
+            });
+            
+            // Chuyển đến câu hỏi tiếp theo
+            practiceNext.addEventListener('click', function() {
+                if (practiceWords.length === 0) return;
+                
+                currentPracticeIndex = (currentPracticeIndex + 1) % practiceWords.length;
+                displayPracticeQuestion();
+            });
+            
+            // Cho phép nhấn Enter để kiểm tra
+            practiceInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    practiceCheck.click();
+                }
+            });
+            
+            // ========== CHỨC NĂNG ĐỌC TỪ VỰNG ==========
+            
+            // Hàm đọc một từ
+            function speakWord(word, onStart, onEnd) {
+                if (!speechSynthesis) {
+                    showNotification('Trình duyệt của bạn không hỗ trợ chức năng đọc văn bản!', 'error');
+                    return;
+                }
+                
+                if (isSpeaking) {
+                    speechSynthesis.cancel();
+                }
+                
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                utterance.onstart = function() {
+                    isSpeaking = true;
+                    if (onStart) onStart();
+                };
+                
+                utterance.onend = function() {
+                    isSpeaking = false;
+                    if (onEnd) onEnd();
+                };
+                
+                utterance.onerror = function() {
+                    isSpeaking = false;
+                    showNotification('Lỗi khi đọc từ: ' + word, 'error');
+                    if (onEnd) onEnd();
+                };
+                
+                currentUtterance = utterance;
+                speechSynthesis.speak(utterance);
+            }
+            
+            // Hàm đọc tất cả từ vựng
+            function speakAllWords() {
+                if (!speechSynthesis) {
+                    showNotification('Trình duyệt của bạn không hỗ trợ chức năng đọc văn bản!', 'error');
+                    return;
+                }
+                
+                if (isSpeaking) {
+                    speechSynthesis.cancel();
+                    speakAllBtn.innerHTML = '<i class="fas fa-volume-up"></i> Đọc tất cả từ vựng';
+                    return;
+                }
+                
+                // Lọc từ vựng theo view hiện tại
+                let filteredWords = vocabularyData;
+                if (currentView === 'today') {
+                    filteredWords = vocabularyData.filter(item => isToday(item.date));
+                } else if (currentView === 'recent') {
+                    filteredWords = vocabularyData.filter(item => isRecent(item.date));
+                } else if (currentView === 'custom') {
+                    filteredWords = vocabularyData.filter(item => isInCustomRange(item.date));
+                }
+                
+                if (filteredWords.length === 0) {
+                    showNotification('Không có từ vựng để đọc!', 'warning');
+                    return;
+                }
+                
+                speakAllBtn.innerHTML = '<i class="fas fa-stop"></i> Dừng đọc';
+                
+                let currentIndex = 0;
+                
+                function speakNextWord() {
+                    if (currentIndex >= filteredWords.length || !isSpeaking) {
+                        isSpeaking = false;
+                        speakAllBtn.innerHTML = '<i class="fas fa-volume-up"></i> Đọc tất cả từ vựng';
+                        return;
+                    }
+                    
+                    const word = filteredWords[currentIndex].word;
+                    
+                    speakWord(word, 
+                        // onStart
+                        function() {
+                            // Highlight từ đang được đọc
+                            const wordElements = document.querySelectorAll('.speak-btn');
+                            wordElements.forEach(btn => {
+                                if (btn.getAttribute('data-word') === word) {
+                                    btn.classList.add('speaking');
+                                }
+                            });
+                        },
+                        // onEnd
+                        function() {
+                            // Remove highlight
+                            const wordElements = document.querySelectorAll('.speak-btn');
+                            wordElements.forEach(btn => {
+                                btn.classList.remove('speaking');
+                            });
+                            
+                            // Đợi một chút trước khi đọc từ tiếp theo
+                            setTimeout(() => {
+                                currentIndex++;
+                                speakNextWord();
+                            }, 1000);
+                        }
+                    );
+                }
+                
+                isSpeaking = true;
+                speakNextWord();
+            }
+            
+            // Hàm đọc từ trong ô input
+            function speakInputWord() {
+                const word = wordInput.value.trim();
+                if (!word) {
+                    showNotification('Vui lòng nhập từ vựng trước!', 'warning');
+                    return;
+                }
+                
+                speakInputWordBtn.classList.add('speaking');
+                speakWord(word, null, function() {
+                    speakInputWordBtn.classList.remove('speaking');
+                });
+            }
+            
+            // ========== HỆ THỐNG AI NÂNG CAO VỚI TỰ HỌC ==========
+            
+            // Bộ nhớ AI với khả năng tự học
+            let aiMemory = JSON.parse(localStorage.getItem('vocabAiMemory')) || {
+                learnedWords: {},        // Từ đã học và loại từ tương ứng
+                semanticPatterns: {},    // Mẫu ngữ nghĩa đã học
+                wordFamilies: {},        // Họ từ và các từ liên quan
+                confidenceLevels: {},    // Mức độ tin cậy cho từng từ
+                learningProgress: 0,     // Tiến trình học tập
+                totalPatterns: 0,        // Tổng số mẫu đã học
+                lastUpdated: new Date().toISOString() // Thời gian cập nhật cuối
+            };
+            
+            // Lưu bộ nhớ AI
+            function saveAiMemory() {
+                aiMemory.lastUpdated = new Date().toISOString();
+                localStorage.setItem('vocabAiMemory', JSON.stringify(aiMemory));
+                updateAiLearningProgress();
+            }
+            
+            // Cập nhật tiến trình học của AI
+            function updateAiLearningProgress() {
+                const totalWords = Object.keys(aiMemory.learnedWords).length;
+                const totalPatterns = Object.keys(aiMemory.semanticPatterns).length;
+                
+                // Tính toán tiến trình dựa trên số từ và mẫu đã học
+                const wordProgress = Math.min(totalWords / 500 * 100, 100);
+                const patternProgress = Math.min(totalPatterns / 200 * 100, 100);
+                const overallProgress = Math.min((wordProgress + patternProgress) / 2, 100);
+                
+                aiMemory.learningProgress = overallProgress;
+                aiKnowledgeEl.textContent = `${Math.round(overallProgress)}%`;
+                aiKnowledgeBar.style.width = `${overallProgress}%`;
+                
+                saveAiMemory();
+            }
+            
+            // AI học từ mới
+            function aiLearnWord(word, meaning, type) {
+                const wordKey = word.toLowerCase();
+                
+                // Thêm từ vào bộ nhớ
+                aiMemory.learnedWords[wordKey] = {
+                    type: type,
+                    meaning: meaning,
+                    learnedAt: new Date().toISOString(),
+                    confidence: 1.0
+                };
+                
+                // Phân tích và học các mẫu ngữ nghĩa
+                analyzeAndLearnPatterns(word, meaning, type);
+                
+                // Cập nhật họ từ
+                updateWordFamilies(word, type);
+                
+                // Lưu bộ nhớ AI
+                saveAiMemory();
+            }
+            
+            // Phân tích và học các mẫu ngữ nghĩa
+            function analyzeAndLearnPatterns(word, meaning, type) {
+                const meaningWords = meaning.toLowerCase().split(/\s+/);
+                
+                meaningWords.forEach(pattern => {
+                    if (pattern.length > 2) { // Chỉ xem xét các từ có độ dài > 2
+                        if (!aiMemory.semanticPatterns[pattern]) {
+                            aiMemory.semanticPatterns[pattern] = {
+                                types: {},
+                                totalOccurrences: 0
+                            };
+                        }
+                        
+                        if (!aiMemory.semanticPatterns[pattern].types[type]) {
+                            aiMemory.semanticPatterns[pattern].types[type] = 0;
+                        }
+                        
+                        aiMemory.semanticPatterns[pattern].types[type]++;
+                        aiMemory.semanticPatterns[pattern].totalOccurrences++;
+                    }
+                });
+                
+                aiMemory.totalPatterns = Object.keys(aiMemory.semanticPatterns).length;
+            }
+            
+            // Cập nhật họ từ
+            function updateWordFamilies(word, type) {
+                const root = findWordRoot(word);
+                
+                if (!aiMemory.wordFamilies[root]) {
+                    aiMemory.wordFamilies[root] = {
+                        words: {},
+                        commonType: type
+                    };
+                }
+                
+                aiMemory.wordFamilies[root].words[word] = type;
+                
+                // Xác định loại từ phổ biến nhất cho họ từ này
+                const typeCounts = {};
+                Object.values(aiMemory.wordFamilies[root].words).forEach(t => {
+                    typeCounts[t] = (typeCounts[t] || 0) + 1;
+                });
+                
+                let maxCount = 0;
+                let commonType = type;
+                for (const [t, count] of Object.entries(typeCounts)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        commonType = t;
+                    }
+                }
+                
+                aiMemory.wordFamilies[root].commonType = commonType;
+            }
+            
+            // Tìm gốc từ (đơn giản)
+            function findWordRoot(word) {
+                // Loại bỏ các hậu tố phổ biến để tìm gốc từ
+                const suffixes = ['ing', 'ed', 's', 'es', 'er', 'est', 'ly', 'ment', 'tion', 'sion', 'ity', 'ness', 'ful', 'less'];
+                
+                for (const suffix of suffixes) {
+                    if (word.endsWith(suffix) && word.length > suffix.length + 2) {
+                        return word.slice(0, -suffix.length);
+                    }
+                }
+                
+                return word;
+            }
+            
+            // AI nhận diện loại từ với tư duy suy luận
+            function detectWordTypeWithAI(word, meaning) {
+                const wordKey = word.toLowerCase();
+                const meaningLower = meaning.toLowerCase();
+                
+                // Bước 1: Kiểm tra trong bộ nhớ đã học
+                if (aiMemory.learnedWords[wordKey]) {
+                    const learnedWord = aiMemory.learnedWords[wordKey];
+                    return { 
+                        type: learnedWord.type, 
+                        confidence: Math.min(learnedWord.confidence * 100, 100),
+                        reasoning: `Đã học từ này trước đây với độ tin cậy ${Math.round(learnedWord.confidence * 100)}%`,
+                        source: 'AI Memory'
+                    };
+                }
+                
+                // Bước 2: Phân tích dựa trên họ từ
+                const root = findWordRoot(word);
+                if (aiMemory.wordFamilies[root] && Object.keys(aiMemory.wordFamilies[root].words).length > 0) {
+                    const family = aiMemory.wordFamilies[root];
+                    const familyWords = Object.keys(family.words).length;
+                    
+                    return { 
+                        type: family.commonType, 
+                        confidence: Math.min(familyWords * 15, 80),
+                        reasoning: `Thuộc họ từ "${root}" với ${familyWords} từ cùng họ, thường là ${family.commonType}`,
+                        source: 'AI Word Family'
+                    };
+                }
+                
+                // Bước 3: Phân tích ngữ nghĩa nâng cao
+                const semanticResult = advancedSemanticAnalysis(word, meaningLower);
+                if (semanticResult.confidence > 50) {
+                    return semanticResult;
+                }
+                
+                // Bước 4: Phân tích dựa trên hậu tố
+                const suffixResult = analyzeBySuffix(word);
+                
+                return { 
+                    type: suffixResult, 
+                    confidence: 40,
+                    reasoning: `Phân tích dựa trên hậu tố của từ`,
+                    source: 'AI Suffix Analysis'
+                };
+            }
+            
+            // Phân tích ngữ nghĩa nâng cao với tư duy suy luận
+            function advancedSemanticAnalysis(word, meaning) {
+                const meaningWords = meaning.split(/\s+/);
+                let bestType = 'N';
+                let highestScore = 0;
+                let reasoning = '';
+                
+                // Điểm cho từng loại từ
+                const scores = { 'N': 0, 'V': 0, 'ADJ': 0, 'ADV': 0 };
+                
+                // Phân tích dựa trên các mẫu đã học
+                meaningWords.forEach(pattern => {
+                    if (aiMemory.semanticPatterns[pattern]) {
+                        const patternData = aiMemory.semanticPatterns[pattern];
+                        
+                        for (const [type, count] of Object.entries(patternData.types)) {
+                            const patternScore = (count / patternData.totalOccurrences) * 100;
+                            scores[type] += patternScore;
+                            
+                            if (patternScore > 10) {
+                                reasoning += `Mẫu "${pattern}" thường liên quan đến ${type} (${Math.round(patternScore)}%). `;
+                            }
+                        }
+                    }
+                });
+                
+                // Phân tích dựa trên từ khóa đặc biệt
+                const keywordBonuses = {
+                    'N': ['màn hình', 'thiết bị', 'hệ thống', 'chương trình', 'sản phẩm', 'cái', 'con', 'người', 'vật'],
+                    'V': ['trưng bày', 'hiển thị', 'thực hiện', 'vận hành', 'quản lý', 'làm', 'thực hiện', 'hành động'],
+                    'ADJ': ['tính chất', 'đặc điểm', 'thuộc tính', 'phẩm chất', 'đặc tính', 'đẹp', 'tốt', 'xấu', 'nhanh'],
+                    'ADV': ['một cách', 'rất', 'khá', 'hơi', 'quá', 'nhanh chóng', 'chậm chạp', 'từ từ']
+                };
+                
+                for (const [type, keywords] of Object.entries(keywordBonuses)) {
+                    for (const keyword of keywords) {
+                        if (meaning.includes(keyword)) {
+                            scores[type] += 15;
+                            reasoning += `Từ khóa "${keyword}" gợi ý ${type}. `;
+                        }
+                    }
+                }
+                
+                // Phân tích cấu trúc câu đơn giản
+                if (meaning.startsWith('là ') || meaning.startsWith('làm ') || meaning.includes(' để ')) {
+                    scores['V'] += 20;
+                    reasoning += `Cấu trúc câu gợi ý động từ. `;
+                }
+                
+                if (meaning.startsWith('cái ') || meaning.startsWith('con ') || meaning.startsWith('người ')) {
+                    scores['N'] += 20;
+                    reasoning += `Cấu trúc câu gợi ý danh từ. `;
+                }
+                
+                if (meaning.startsWith('rất ') || meaning.startsWith('khá ') || meaning.endsWith(' một cách')) {
+                    scores['ADV'] += 15;
+                    reasoning += `Cấu trúc câu gợi ý trạng từ. `;
+                }
+                
+                // Xác định loại từ có điểm cao nhất
+                for (const [type, score] of Object.entries(scores)) {
+                    if (score > highestScore) {
+                        highestScore = score;
+                        bestType = type;
+                    }
+                }
+                
+                // Điều chỉnh độ tin cậy
+                let confidence = Math.min(highestScore, 85);
+                if (reasoning === '') {
+                    confidence = Math.max(confidence - 20, 30);
+                    reasoning = 'Không tìm thấy mẫu rõ ràng, sử dụng phân tích cơ bản.';
+                }
+                
+                return { 
+                    type: bestType, 
+                    confidence: confidence,
+                    reasoning: reasoning,
+                    source: 'AI Semantic Analysis'
+                };
+            }
+            
+            // Phân tích dựa trên hậu tố
+            function analyzeBySuffix(word) {
+                const suffixRules = {
+                    'N': ['tion', 'sion', 'ment', 'ness', 'ity', 'ance', 'ence', 'dom', 'hood', 'ship', 'ism', 'ist', 'er', 'or'],
+                    'V': ['ate', 'en', 'ify', 'ize', 'ise', 'ing', 'ed'],
+                    'ADJ': ['able', 'ible', 'al', 'ful', 'ic', 'ical', 'ish', 'ive', 'less', 'ous', 'y'],
+                    'ADV': ['ly', 'ward', 'wise']
+                };
+                
+                for (const [type, suffixes] of Object.entries(suffixRules)) {
+                    for (const suffix of suffixes) {
+                        if (word.endsWith(suffix)) {
+                            return type;
+                        }
+                    }
+                }
+                
+                return 'N';
+            }
+            
+            // AI tạo IPA thông minh hơn
+            function generateIPAWithAI(word) {
+                word = word.toLowerCase();
+                
+                // Từ điển IPA mở rộng
+                const ipaDictionary = {
+                    'the': '/ðə/',
+                    'be': '/bi/',
+                    'to': '/tu/',
+                    'of': '/ʌv/',
+                    'and': '/ænd/',
+                    'a': '/ə/',
+                    'in': '/ɪn/',
+                    'that': '/ðæt/',
+                    'have': '/hæv/',
+                    'i': '/aɪ/',
+                    'it': '/ɪt/',
+                    'for': '/fɔr/',
+                    'not': '/nɑt/',
+                    'on': '/ɑn/',
+                    'with': '/wɪð/',
+                    'he': '/hi/',
+                    'as': '/æz/',
+                    'you': '/ju/',
+                    'do': '/du/',
+                    'at': '/æt/',
+                    'this': '/ðɪs/',
+                    'but': '/bʌt/',
+                    'his': '/hɪz/',
+                    'by': '/baɪ/',
+                    'from': '/frʌm/',
+                    'they': '/ðeɪ/',
+                    'we': '/wi/',
+                    'say': '/seɪ/',
+                    'her': '/hɜr/',
+                    'she': '/ʃi/',
+                    'or': '/ɔr/',
+                    'an': '/æn/',
+                    'will': '/wɪl/',
+                    'my': '/maɪ/',
+                    'one': '/wʌn/',
+                    'all': '/ɔl/',
+                    'would': '/wʊd/',
+                    'there': '/ðɛr/',
+                    'their': '/ðɛr/',
+                    'what': '/wʌt/',
+                    'so': '/soʊ/',
+                    'up': '/ʌp/',
+                    'out': '/aʊt/',
+                    'if': '/ɪf/',
+                    'about': '/əˈbaʊt/',
+                    'who': '/hu/',
+                    'get': '/ɡɛt/',
+                    'which': '/wɪtʃ/',
+                    'go': '/ɡoʊ/',
+                    'me': '/mi/',
+                    'when': '/wɛn/',
+                    'make': '/meɪk/',
+                    'can': '/kæn/',
+                    'like': '/laɪk/',
+                    'time': '/taɪm/',
+                    'no': '/noʊ/',
+                    'just': '/dʒʌst/',
+                    'him': '/hɪm/',
+                    'know': '/noʊ/',
+                    'take': '/teɪk/',
+                    'people': '/ˈpipəl/',
+                    'into': '/ˈɪntu/',
+                    'year': '/jɪr/',
+                    'your': '/jʊr/',
+                    'good': '/ɡʊd/',
+                    'some': '/sʌm/',
+                    'could': '/kʊd/',
+                    'them': '/ðɛm/',
+                    'see': '/si/',
+                    'other': '/ˈʌðər/',
+                    'than': '/ðæn/',
+                    'then': '/ðɛn/',
+                    'now': '/naʊ/',
+                    'look': '/lʊk/',
+                    'only': '/ˈoʊnli/',
+                    'come': '/kʌm/',
+                    'its': '/ɪts/',
+                    'over': '/ˈoʊvər/',
+                    'think': '/θɪŋk/',
+                    'also': '/ˈɔlsoʊ/',
+                    'back': '/bæk/',
+                    'after': '/ˈæftər/',
+                    'use': '/juz/',
+                    'two': '/tu/',
+                    'how': '/haʊ/',
+                    'our': '/aʊr/',
+                    'work': '/wɜrk/',
+                    'first': '/fɜrst/',
+                    'well': '/wɛl/',
+                    'way': '/weɪ/',
+                    'even': '/ˈivən/',
+                    'new': '/nu/',
+                    'want': '/wɑnt/',
+                    'because': '/bɪˈkɔz/',
+                    'any': '/ˈɛni/',
+                    'these': '/ðiz/',
+                    'give': '/ɡɪv/',
+                    'day': '/deɪ/',
+                    'most': '/moʊst/',
+                    'us': '/ʌs/'
+                };
+                
+                if (ipaDictionary[word]) {
+                    return ipaDictionary[word];
+                }
+                
+                // Quy tắc phát âm nâng cao
+                const advancedRules = {
+                    'tion': 'ʃən', 'sion': 'ʒən', 'cial': 'ʃəl', 'tial': 'ʃəl',
+                    'cious': 'ʃəs', 'tious': 'ʃəs', 'ght': 't', 'ph': 'f',
+                    'ch': 'tʃ', 'sh': 'ʃ', 'th': 'θ', 'wh': 'w',
+                    'kn': 'n', 'wr': 'r', 'ps': 's', 'pn': 'n',
+                    'ae': 'iː', 'oe': 'iː', 'ue': 'uː', 'ie': 'iː',
+                    'ea': 'iː', 'oa': 'əʊ', 'ee': 'iː', 'oo': 'uː',
+                    'ai': 'eɪ', 'ay': 'eɪ', 'ei': 'eɪ', 'ey': 'eɪ',
+                    'oi': 'ɔɪ', 'oy': 'ɔɪ', 'ou': 'aʊ', 'ow': 'aʊ',
+                    'aw': 'ɔː', 'au': 'ɔː', 'ew': 'juː', 'ow': 'əʊ'
+                };
+                
+                let ipa = '/';
+                let i = 0;
+                
+                while (i < word.length) {
+                    let found = false;
+                    
+                    // Kiểm tra các cụm phụ âm và nguyên âm đặc biệt
+                    for (let len = 4; len >= 2; len--) {
+                        const segment = word.substring(i, i + len);
+                        if (advancedRules[segment]) {
+                            ipa += advancedRules[segment];
+                            i += len;
+                            found = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!found) {
+                        // Quy tắc cơ bản
+                        const char = word[i];
+                        const basicRules = {
+                            'a': 'æ', 'e': 'ɛ', 'i': 'ɪ', 'o': 'ɒ', 'u': 'ʌ',
+                            'b': 'b', 'c': 'k', 'd': 'd', 'f': 'f', 'g': 'ɡ',
+                            'h': 'h', 'j': 'dʒ', 'k': 'k', 'l': 'l', 'm': 'm',
+                            'n': 'n', 'p': 'p', 'q': 'k', 'r': 'r', 's': 's',
+                            't': 't', 'v': 'v', 'w': 'w', 'x': 'ks', 'y': 'j', 'z': 'z'
+                        };
+                        
+                        ipa += basicRules[char] || char;
+                        i++;
+                    }
+                }
+                
+                ipa += '/';
+                return ipa;
+            }
+            
+            // Cập nhật thống kê
+            function updateStats() {
+                totalWordsEl.textContent = vocabularyData.length;
+                
+                const nouns = vocabularyData.filter(item => item.type === 'N').length;
+                const verbs = vocabularyData.filter(item => item.type === 'V').length;
+                const adjectives = vocabularyData.filter(item => item.type === 'ADJ').length;
+                
+                // Đếm số ngày có từ vựng
+                const uniqueDates = [...new Set(vocabularyData.map(item => item.date))];
+                daysCountEl.textContent = uniqueDates.length;
+                
+                nounsCountEl.textContent = nouns;
+                verbsCountEl.textContent = verbs;
+                adjectivesCountEl.textContent = adjectives;
+                
+                // Animation cho số thống kê
+                animateValue(totalWordsEl, 0, vocabularyData.length, 1000);
+                animateValue(nounsCountEl, 0, nouns, 1000);
+                animateValue(verbsCountEl, 0, verbs, 1000);
+                animateValue(adjectivesCountEl, 0, adjectives, 1000);
+                animateValue(daysCountEl, 0, uniqueDates.length, 1000);
+            }
+            
+            // Hàm animate số
+            function animateValue(element, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    element.textContent = Math.floor(progress * (end - start) + start);
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+            
+            // Lấy ngày hiện tại dưới dạng YYYY-MM-DD
+            function getCurrentDate() {
+                const now = new Date();
+                return now.toISOString().split('T')[0];
+            }
+            
+            // Định dạng ngày đẹp để hiển thị
+            function formatDisplayDate(dateString) {
+                const date = new Date(dateString);
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                return date.toLocaleDateString('vi-VN', options);
+            }
+            
+            // Kiểm tra xem một ngày có phải là hôm nay không
+            function isToday(dateString) {
+                return dateString === getCurrentDate();
+            }
+            
+            // Kiểm tra xem một ngày có nằm trong 7 ngày gần đây không
+            function isRecent(dateString) {
+                const date = new Date(dateString);
+                const today = new Date();
+                const sevenDaysAgo = new Date(today);
+                sevenDaysAgo.setDate(today.getDate() - 7);
+                
+                return date >= sevenDaysAgo;
+            }
+            
+            // Kiểm tra xem một ngày có nằm trong khoảng tùy chỉnh không
+            function isInCustomRange(dateString) {
+                if (!customDateRange.start || !customDateRange.end) return false;
+                
+                const date = new Date(dateString);
+                const start = new Date(customDateRange.start);
+                const end = new Date(customDateRange.end);
+                
+                return date >= start && date <= end;
+            }
+            
+            // Hiển thị dữ liệu từ vựng
+            function displayVocabulary() {
+                vocabularyContainer.innerHTML = '';
+                
+                if (vocabularyData.length === 0) {
+                    emptyState.style.display = 'block';
+                    updateStats();
+                    return;
+                }
+                
+                emptyState.style.display = 'none';
+                
+                // Lọc từ vựng theo view hiện tại
+                let filteredWords = vocabularyData;
+                if (currentView === 'today') {
+                    filteredWords = vocabularyData.filter(item => isToday(item.date));
+                } else if (currentView === 'recent') {
+                    filteredWords = vocabularyData.filter(item => isRecent(item.date));
+                } else if (currentView === 'custom') {
+                    filteredWords = vocabularyData.filter(item => isInCustomRange(item.date));
+                }
+                
+                // Sắp xếp từ vựng theo thứ tự mới nhất trước
+                filteredWords.sort((a, b) => b.id - a.id);
+                
+                // Nhóm các từ giống nhau
+                const groupedWords = {};
+                filteredWords.forEach(item => {
+                    const key = item.word.toLowerCase();
+                    if (!groupedWords[key]) {
+                        groupedWords[key] = [];
+                    }
+                    groupedWords[key].push(item);
+                });
+                
+                if (currentView === 'all') {
+                    // Hiển thị tất cả từ theo nhóm trong bảng gọn
+                    const table = document.createElement('table');
+                    table.className = 'grouped-table';
+                    
+                    let tableHTML = `
+                        <thead>
+                            <tr>
+                                <th>Từ vựng</th>
+                                <th>Chi tiết</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+                    
+                    Object.keys(groupedWords).forEach(wordKey => {
+                        const variants = groupedWords[wordKey];
+                        const firstVariant = variants[0];
+                        
+                        // Hiển thị từ chính và biến thể đầu tiên
+                        tableHTML += `
+                            <tr>
+                                <td class="main-word" rowspan="${variants.length}">
+                                    <strong>${firstVariant.word}</strong>
+                                </td>
+                                <td>
+                                    <div class="variant-detail">
+                                        <span class="variant-type"><span class="type-${firstVariant.type}">${firstVariant.type}</span></span>
+                                        <span class="variant-meaning">${firstVariant.meaning}</span>
+                                        <span class="variant-ipa">${firstVariant.ipa}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="variant-actions">
+                                        <button class="speak-btn" data-word="${firstVariant.word}">
+                                            <i class="fas fa-volume-up"></i>
+                                        </button>
+                                        <button class="edit-btn" data-id="${firstVariant.id}">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="delete-btn" data-id="${firstVariant.id}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                        
+                        // Hiển thị các biến thể còn lại (nếu có)
+                        if (variants.length > 1) {
+                            for (let i = 1; i < variants.length; i++) {
+                                const variant = variants[i];
+                                tableHTML += `
+                                    <tr class="variant-row">
+                                        <!-- Không có ô từ vựng vì đã gộp -->
+                                        <td>
+                                            <div class="variant-detail">
+                                                <span class="variant-type"><span class="type-${variant.type}">${variant.type}</span></span>
+                                                <span class="variant-meaning">${variant.meaning}</span>
+                                                <span class="variant-ipa">${variant.ipa}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="variant-actions">
+                                                <button class="speak-btn" data-word="${variant.word}">
+                                                    <i class="fas fa-volume-up"></i>
+                                                </button>
+                                                <button class="edit-btn" data-id="${variant.id}">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="delete-btn" data-id="${variant.id}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }
+                        }
+                    });
+                    
+                    tableHTML += '</tbody>';
+                    table.innerHTML = tableHTML;
+                    vocabularyContainer.appendChild(table);
+                } else {
+                    // Hiển thị từ vựng theo nhóm ngày
+                    // Nhóm từ vựng theo ngày
+                    const groupedByDate = {};
+                    filteredWords.forEach(item => {
+                        if (!groupedByDate[item.date]) {
+                            groupedByDate[item.date] = [];
+                        }
+                        groupedByDate[item.date].push(item);
+                    });
+                    
+                    // Sắp xếp các ngày theo thứ tự mới nhất trước
+                    const sortedDates = Object.keys(groupedByDate).sort((a, b) => new Date(b) - new Date(a));
+                    
+                    // Tạo HTML cho từng nhóm ngày
+                    sortedDates.forEach((date, dateIndex) => {
+                        const dateGroup = document.createElement('div');
+                        dateGroup.className = 'date-group';
+                        dateGroup.style.animation = `fadeInUp 0.4s ease ${dateIndex * 0.05}s both`;
+                        
+                        const words = groupedByDate[date];
+                        const displayDate = formatDisplayDate(date);
+                        
+                        dateGroup.innerHTML = `
+                            <div class="date-header">
+                                <div class="date-title">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    ${displayDate}
+                                    ${isToday(date) ? '<span class="today-badge">Hôm nay</span>' : ''}
+                                </div>
+                                <div class="word-count">${words.length} từ</div>
+                            </div>
+                            <div class="date-content ${dateIndex === 0 ? 'expanded' : ''}">
+                                <table class="grouped-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Từ vựng</th>
+                                            <th>Chi tiết</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${words.map(item => {
+                                            return `
+                                                <tr>
+                                                    <td class="main-word"><strong>${item.word}</strong></td>
+                                                    <td>
+                                                        <div class="variant-detail">
+                                                            <span class="variant-type"><span class="type-${item.type}">${item.type}</span></span>
+                                                            <span class="variant-meaning">${item.meaning}</span>
+                                                            <span class="variant-ipa">${item.ipa}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="variant-actions">
+                                                            <button class="speak-btn" data-word="${item.word}">
+                                                                <i class="fas fa-volume-up"></i>
+                                                            </button>
+                                                            <button class="edit-btn" data-id="${item.id}">
+                                                                <i class="fas fa-edit"></i>
+                                                            </button>
+                                                            <button class="delete-btn" data-id="${item.id}">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                        
+                        vocabularyContainer.appendChild(dateGroup);
+                        
+                        // Thêm sự kiện click cho header để mở/đóng
+                        const header = dateGroup.querySelector('.date-header');
+                        const content = dateGroup.querySelector('.date-content');
+                        
+                        header.addEventListener('click', () => {
+                            content.classList.toggle('expanded');
+                        });
+                    });
+                }
+                
+                // Thêm sự kiện cho nút sửa và xóa
+                document.querySelectorAll('.edit-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        editWord(id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        deleteWord(id);
+                    });
+                });
+                
+                // Thêm sự kiện cho nút đọc từ
+                document.querySelectorAll('.speak-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const word = this.getAttribute('data-word');
+                        this.classList.add('speaking');
+                        speakWord(word, null, () => {
+                            this.classList.remove('speaking');
+                        });
+                    });
+                });
+                
+                updateStats();
+            }
+            
+            // Hàm chỉnh sửa từ
+            function editWord(id) {
+                const word = vocabularyData.find(item => item.id == id);
+                if (word) {
+                    // Điền thông tin vào form
+                    wordInput.value = word.word;
+                    meaningInput.value = word.meaning;
+                    typeInput.value = word.type;
+                    ipaInput.value = word.ipa;
+                    
+                    // Chuyển sang chế độ chỉnh sửa
+                    editingWordId = id;
+                    document.querySelector('.input-section h2 i').className = 'fas fa-edit';
+                    document.querySelector('.input-section h2').innerHTML = '<i class="fas fa-edit"></i> Chỉnh sửa từ';
+                    saveBtn.style.display = 'none';
+                    editButtons.style.display = 'flex';
+                    
+                    // Hiệu ứng focus
+                    wordInput.focus();
+                }
+            }
+            
+            // Hàm xóa từ
+            function deleteWord(id) {
+                if (confirm('Bạn có chắc chắn muốn xóa từ này?')) {
+                    const wordElement = document.querySelector(`button[data-id="${id}"]`).closest('tr');
+                    if (wordElement) {
+                        wordElement.style.animation = 'fadeOut 0.4s ease forwards';
+                    }
+                    
+                    setTimeout(() => {
+                        vocabularyData = vocabularyData.filter(item => item.id != id);
+                        localStorage.setItem('englishVocabulary', JSON.stringify(vocabularyData));
+                        displayVocabulary();
+                        showNotification('Đã xóa từ thành công!', 'success');
+                    }, 400);
+                }
+            }
+            
+            // Hàm hủy chỉnh sửa
+            function cancelEdit() {
+                editingWordId = null;
+                vocabularyForm.reset();
+                document.querySelector('.input-section h2 i').className = 'fas fa-plus-circle';
+                document.querySelector('.input-section h2').innerHTML = '<i class="fas fa-plus-circle"></i> Thêm từ mới';
+                saveBtn.style.display = 'block';
+                editButtons.style.display = 'none';
+            }
+            
+            // Hàm hiển thị thông báo
+            function showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                let icon = 'fas fa-check-circle';
+                if (type === 'error') icon = 'fas fa-exclamation-circle';
+                if (type === 'warning') icon = 'fas fa-exclamation-triangle';
+                
+                notification.innerHTML = `
+                    <i class="${icon}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+            
+            // Hàm tự động điền thông tin bằng AI
+            function autoFillWordInfo() {
+                const word = wordInput.value.trim().toLowerCase();
+                const meaning = meaningInput.value.trim();
+                
+                if (!word) {
+                    showNotification('Vui lòng nhập từ vựng trước!', 'warning');
+                    return;
+                }
+                
+                if (!meaning) {
+                    showNotification('Vui lòng nhập nghĩa để AI phân tích loại từ chính xác!', 'warning');
+                    return;
+                }
+                
+                // Hiển thị trạng thái loading
+                autoFillText.innerHTML = '<div class="loading"></div> AI đang phân tích...';
+                autoFillBtn.disabled = true;
+                
+                try {
+                    // Sử dụng AI để nhận diện loại từ
+                    const detectedType = detectWordTypeWithAI(word, meaning);
+                    
+                    // Sử dụng AI để tạo IPA
+                    const generatedIPA = generateIPAWithAI(word);
+                    
+                    // Cập nhật form
+                    typeInput.value = detectedType.type;
+                    ipaInput.value = generatedIPA;
+                    
+                    // Hiển thị insight của AI
+                    const insight = document.createElement('div');
+                    insight.className = 'ai-insight';
+                    insight.innerHTML = `
+                        <div class="ai-insight-header">
+                            <i class="fas fa-brain"></i>
+                            <span>Phân tích của AI</span>
+                        </div>
+                        <div>${detectedType.reasoning}</div>
+                        <div>Nguồn: ${detectedType.source}</div>
+                        <div>Độ tin cậy: ${Math.round(detectedType.confidence)}%</div>
+                    `;
+                    
+                    // Chèn insight vào sau form
+                    const form = document.getElementById('vocabulary-form');
+                    const existingInsight = document.querySelector('.ai-insight');
+                    if (existingInsight) {
+                        existingInsight.remove();
+                    }
+                    form.parentNode.insertBefore(insight, form.nextSibling);
+                    
+                    // Hiển thị thông báo với độ tin cậy
+                    let confidenceText = '';
+                    if (detectedType.confidence >= 80) {
+                        confidenceText = ' (độ tin cậy cao)';
+                    } else if (detectedType.confidence >= 60) {
+                        confidenceText = ' (độ tin cậy trung bình)';
+                    } else {
+                        confidenceText = ' (độ tin cậy thấp - cần kiểm tra lại)';
+                    }
+                    
+                    showNotification('Đã tự động điền thông tin bằng AI!' + confidenceText, 'success');
+                    
+                } catch (error) {
+                    console.error('Lỗi khi tự động điền thông tin:', error);
+                    showNotification('Có lỗi xảy ra khi tự động điền thông tin!', 'error');
+                } finally {
+                    // Khôi phục trạng thái nút
+                    autoFillText.innerHTML = '<i class="fas fa-robot"></i> Tự động điền thông tin (AI)';
+                    autoFillBtn.disabled = false;
+                }
+            }
+            
+            // Kiểm tra từ trùng (chỉ kiểm tra từ và nghĩa giống nhau)
+            function isDuplicateWord(word, meaning, excludeId = null) {
+                return vocabularyData.some(item => {
+                    if (excludeId && item.id == excludeId) return false;
+                    return item.word.toLowerCase() === word.toLowerCase() 
+                        && item.meaning.toLowerCase() === meaning.toLowerCase();
+                });
+            }
+            
+            // Hàm viết hoa chữ cái đầu
+            function capitalizeFirstLetter(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
+            }
+            
+            // Xử lý sự kiện submit form
+            vocabularyForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveWord();
+            });
+            
+            // Hàm lưu từ mới
+            function saveWord() {
+                let word = wordInput.value.trim();
+                let meaning = meaningInput.value.trim();
+                const type = typeInput.value;
+                const ipa = ipaInput.value.trim();
+                
+                if (!word || !meaning) {
+                    showNotification('Vui lòng nhập từ vựng và nghĩa!', 'warning');
+                    return;
+                }
+                
+                // Viết hoa chữ cái đầu
+                word = capitalizeFirstLetter(word);
+                meaning = capitalizeFirstLetter(meaning);
+                
+                // Kiểm tra từ trùng (chỉ kiểm tra từ và nghĩa giống nhau)
+                if (isDuplicateWord(word, meaning)) {
+                    showNotification('Từ "' + word + '" với nghĩa "' + meaning + '" đã có trong danh sách!', 'warning');
+                    return;
+                }
+                
+                // Thêm từ mới vào mảng
+                const newWord = {
+                    id: Date.now(), // Sử dụng timestamp làm ID
+                    word,
+                    meaning,
+                    type,
+                    ipa,
+                    date: getCurrentDate() // Thêm ngày hiện tại
+                };
+                
+                vocabularyData.push(newWord);
+                
+                // Lưu vào localStorage
+                localStorage.setItem('englishVocabulary', JSON.stringify(vocabularyData));
+                
+                // AI học từ mới
+                aiLearnWord(word, meaning, type);
+                
+                // Cập nhật hiển thị
+                displayVocabulary();
+                
+                // Reset form
+                vocabularyForm.reset();
+                
+                // Xóa insight của AI
+                const existingInsight = document.querySelector('.ai-insight');
+                if (existingInsight) {
+                    existingInsight.remove();
+                }
+                
+                showNotification('Đã thêm từ mới thành công!', 'success');
+                
+                // Hiệu ứng cho card
+                document.querySelector('.input-section').style.animation = 'pulse 0.4s ease';
+                setTimeout(() => {
+                    document.querySelector('.input-section').style.animation = '';
+                }, 400);
+            }
+            
+            // Hàm cập nhật từ
+            function updateWord() {
+                let word = wordInput.value.trim();
+                let meaning = meaningInput.value.trim();
+                const type = typeInput.value;
+                const ipa = ipaInput.value.trim();
+                
+                if (!word || !meaning) {
+                    showNotification('Vui lòng nhập từ vựng và nghĩa!', 'warning');
+                    return;
+                }
+                
+                // Viết hoa chữ cái đầu
+                word = capitalizeFirstLetter(word);
+                meaning = capitalizeFirstLetter(meaning);
+                
+                // Kiểm tra từ trùng (loại trừ từ đang chỉnh sửa)
+                if (isDuplicateWord(word, meaning, editingWordId)) {
+                    showNotification('Từ "' + word + '" với nghĩa "' + meaning + '" đã có trong danh sách!', 'warning');
+                    return;
+                }
+                
+                // Cập nhật từ đang chỉnh sửa
+                const index = vocabularyData.findIndex(item => item.id == editingWordId);
+                if (index !== -1) {
+                    vocabularyData[index] = {
+                        id: editingWordId,
+                        word,
+                        meaning,
+                        type,
+                        ipa,
+                        date: vocabularyData[index].date // Giữ nguyên ngày cũ
+                    };
+                    
+                    localStorage.setItem('englishVocabulary', JSON.stringify(vocabularyData));
+                    
+                    // AI học lại từ đã cập nhật
+                    aiLearnWord(word, meaning, type);
+                    
+                    displayVocabulary();
+                    cancelEdit();
+                    showNotification('Đã cập nhật từ thành công!', 'success');
+                }
+            }
+            
+            // Xử lý sự kiện tự động điền thông tin
+            autoFillBtn.addEventListener('click', autoFillWordInfo);
+            
+            // Xử lý sự kiện hủy chỉnh sửa
+            cancelEditBtn.addEventListener('click', cancelEdit);
+            
+            // Xử lý sự kiện cập nhật từ
+            updateBtn.addEventListener('click', updateWord);
+            
+            // Xử lý sự kiện reset bộ nhớ
+            resetBtn.addEventListener('click', function() {
+                if (confirm('Bạn có chắc chắn muốn xóa toàn bộ từ vựng? Thao tác này không thể hoàn tác.')) {
+                    vocabularyData = [];
+                    localStorage.removeItem('englishVocabulary');
+                    displayVocabulary();
+                    showNotification('Đã xóa toàn bộ từ vựng!', 'success');
+                }
+            });
+            
+            // Xử lý sự kiện thay đổi view
+            viewOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Xóa class active từ tất cả các option
+                    viewOptions.forEach(opt => opt.classList.remove('active'));
+                    // Thêm class active cho option được chọn
+                    this.classList.add('active');
+                    // Cập nhật view hiện tại
+                    currentView = this.getAttribute('data-view');
+                    
+                    // Hiển thị hoặc ẩn date picker
+                    if (currentView === 'custom') {
+                        datePicker.classList.add('active');
+                        // Đặt giá trị mặc định cho date inputs
+                        const today = new Date();
+                        const sevenDaysAgo = new Date();
+                        sevenDaysAgo.setDate(today.getDate() - 7);
+                        
+                        startDateInput.value = sevenDaysAgo.toISOString().split('T')[0];
+                        endDateInput.value = today.toISOString().split('T')[0];
+                    } else {
+                        datePicker.classList.remove('active');
+                    }
+                    
+                    // Hiển thị lại từ vựng
+                    displayVocabulary();
+                });
+            });
+            
+            // Xử lý sự kiện áp dụng lọc ngày tùy chỉnh
+            applyDateBtn.addEventListener('click', function() {
+                const startDate = startDateInput.value;
+                const endDate = endDateInput.value;
+                
+                if (!startDate || !endDate) {
+                    showNotification('Vui lòng chọn cả ngày bắt đầu và kết thúc!', 'warning');
+                    return;
+                }
+                
+                if (new Date(startDate) > new Date(endDate)) {
+                    showNotification('Ngày bắt đầu không thể sau ngày kết thúc!', 'warning');
+                    return;
+                }
+                
+                customDateRange = {
+                    start: startDate,
+                    end: endDate
+                };
+                
+                displayVocabulary();
+                showNotification(`Đã áp dụng lọc từ ${startDate} đến ${endDate}`, 'success');
+            });
+            
+            // Xử lý sự kiện đọc từ trong input
+            speakInputWordBtn.addEventListener('click', speakInputWord);
+            
+            // Xử lý sự kiện đọc tất cả từ
+            speakAllBtn.addEventListener('click', speakAllWords);
+            
+            // Hiển thị dữ liệu khi tải trang
+            displayVocabulary();
+            updateAiLearningProgress();
+            
+            // Thêm hiệu ứng cho các card khi scroll
+            const cards = document.querySelectorAll('.card');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(12px)';
+                card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
